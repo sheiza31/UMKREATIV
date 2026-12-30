@@ -14,7 +14,6 @@ export default function Home() {
     <>
       <Announcement />
       <HeroSection />
-      <MarqueBrand />
       <ServicesSection />
       <PortfolioSection />
       <CaraKerja />
