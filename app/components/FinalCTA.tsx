@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const FinalCta = () => {
     return (
@@ -21,11 +22,11 @@ const FinalCta = () => {
                                 Gak perlu nunggu modal miliaran buat punya branding sekelas brand multinasional. Ambil langkah pertama sekarang, konsultasikan kebutuhan usaha lo bareng tim UMKREATIV!
                             </p>
                             <div className="pt-4 flex flex-wrap items-center gap-4 w-full sm:w-auto">
-                                <a className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#25D366] text-[#111111] font-label-lg text-base uppercase tracking-wider rounded-2xl border-[3px] border-[#111111] shadow-[5px_5px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[7px_7px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="https://wa.me/6289673557846?text=Halo%20UMKREATIV%2C%20saya%20tertarik%20konsultasi%20branding%20usaha%20saya" rel="noopener noreferrer" target="_blank">
+                                <Link className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#25D366] text-[#111111] font-label-lg text-base uppercase tracking-wider rounded-2xl border-[3px] border-[#111111] shadow-[5px_5px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[7px_7px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="https://wa.me/6289673557846?text=Halo%20UMKREATIV%2C%20saya%20tertarik%20konsultasi%20branding%20usaha%20saya" rel="noopener noreferrer" target="_blank">
                                     <span className="w-3.5 h-3.5 rounded-full bg-white border border-[#111111]"></span>
                                     <span className="">Chat WhatsApp Sekarang</span>
                                     <span className="text-xl">💬</span>
-                                </a>
+                                </Link>
                                 <div className="flex items-center gap-2 font-label-sm text-xs sm:text-sm text-[#111111] font-extrabold bg-[#ffe173] px-3.5 py-2.5 rounded-xl border-[2px] border-[#111111] shadow-[2px_2px_0px_#111111]">
                                     <span className="">⚡ Rata-rata dibalas dalam 5 menit</span>
                                 </div>

@@ -1,6 +1,7 @@
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 import Announcement from "./components/Announcement";
 import HeroSection from "./components/HeroSection";
-import MarqueBrand from "./components/MarqueBrand";
 import ServicesSection from "./components/ServicesSection";
 import PortfolioSection from "./components/PortfolioSection";
 import CaraKerja from "./components/CaraKerja";
@@ -12,15 +13,18 @@ import FinalCta from "./components/FinalCTA";
 export default function Home() {
   return (
     <>
-      <Announcement />
-      <HeroSection />
-      <ServicesSection />
-      <PortfolioSection />
-      <CaraKerja />
-      <PricingSection />
-      <Testimonials />
-      <Faq />
-      <FinalCta />
+      <Header />
+      <main className="w-full pt-20 bg-surface">
+        <HeroSection />
+        <ServicesSection />
+        <PortfolioSection />
+        <CaraKerja />
+        <PricingSection />
+        <Testimonials />
+        <Faq />
+        <FinalCta />
+      </main>
+      <Footer />
     </>
   );
 }

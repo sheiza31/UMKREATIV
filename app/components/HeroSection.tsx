@@ -1,9 +1,9 @@
 import Image from "next/image";
-
+import Link from "next/link";
 const HeroSection = () => {
     return (
         <>
-            <section className="relative w-full border-2 border-black  max-w-7xl mx-auto px-4 md:px-8 pt-10 md:pt-16 pb-16 md:pb-24 overflow-visible">
+            <section className="relative w-full  max-w-7xl mx-auto px-4 md:px-8 pt-10 md:pt-16 pb-16 md:pb-24 overflow-visible">
                 <div className="absolute top-12 left-2 text-[#FF6B9D] opacity-30 pointer-events-none select-none hidden lg:block -rotate-12">
                     <svg fill="currentColor" height="56" viewBox="0 0 24 24" width="56"><path d="M12 2l2.4 6.6L21 11l-5.6 4.4L17 22l-5-4-5 4 1.6-6.6L3 11l6.6-2.4z"></path></svg>
                 </div>
@@ -28,14 +28,14 @@ const HeroSection = () => {
                             Bantu warung, resto, dan brand lokal naik kelas dengan branding kece, konten FYP, dan visual produk selevel brand mall. Budget ramah UMKM, hasil bikin kompetitor bengong!
                         </p>
                         <div className="flex flex-wrap items-center gap-4 pt-2 w-full sm:w-auto">
-                            <a className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-on-surface font-label-lg text-sm sm:text-base uppercase tracking-wider rounded-xl border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="#kontak">
+                            <Link className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary-container text-on-surface font-label-lg text-sm sm:text-base uppercase tracking-wider rounded-xl border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="#kontak">
                                 <span className="">Konsultasi Gratis</span>
                                 <span className="text-lg">⚡</span>
-                            </a>
-                            <a className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-container-lowest text-on-surface font-label-lg text-sm sm:text-base uppercase tracking-wider rounded-xl border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="#portofolio">
+                            </Link>
+                            <Link className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-container-lowest text-on-surface font-label-lg text-sm sm:text-base uppercase tracking-wider rounded-xl border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="#portofolio">
                                 <span className="">Lihat Karya Kami</span>
                                 <span className="text-lg">👀</span>
-                            </a>
+                            </Link>
                         </div>
                         <div className="flex items-center gap-4 pt-3">
                             <div className="flex -space-x-2.5">
