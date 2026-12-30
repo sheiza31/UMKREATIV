@@ -6,8 +6,8 @@ import { FormEvent, useState } from "react";
 
 const FormLogin = () => {
     const router = useRouter();
-    const [email, setEmail] = useState("raka@umkreativ.id");
-    const [password, setPassword] = useState("satset2026");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [remember, setRemember] = useState(true);
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);

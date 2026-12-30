@@ -1,108 +1,256 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { FormEvent, useState } from "react";
 
-const navigationItems = [
-    { id: "layanan", label: "Layanan" },
-    { id: "portofolio", label: "Portofolio" },
-    { id: "cara-kerja", label: "Cara Kerja" },
-    { id: "harga", label: "Harga" },
-    { id: "faq", label: "FAQ" },
-];
+interface HeaderProps {
+    title?: string;
+    subtitle?: string;
+}
 
-const Header = () => {
-    const [activeSection, setActiveSection] = useState<string | null>(null);
+const PAGE_HEADER_MAP: Record<string, { title: string; subtitle: string }> = {
+    "/admin/dashboard": {
+        title: "Ringkasan Studio",
+        subtitle: "Rabu, 30 Des 2026 • Antrean harian terpantau aman",
+    },
+    "/admin/dashboard/anterean-proyek": {
+        title: "Antrean Proyek",
+        subtitle: "Pantau progres brief masuk, pengerjaan, hingga revisi selesai",
+    },
+};
 
-    useEffect(() => {
-        const syncActiveSectionFromHash = () => {
-            const hash = decodeURIComponent(window.location.hash.slice(1));
-            const matchingItem = navigationItems.find((item) => item.id === hash);
-            setActiveSection(matchingItem?.id ?? null);
-        };
+const Header = ({ title, subtitle }: HeaderProps) => {
+    const pathname = usePathname();
+    const pageMeta = PAGE_HEADER_MAP[pathname] ?? PAGE_HEADER_MAP["/admin/dashboard"];
+    const activeTitle = title ?? pageMeta.title;
+    const activeSubtitle = subtitle ?? pageMeta.subtitle;
 
-        syncActiveSectionFromHash();
-        window.addEventListener("hashchange", syncActiveSectionFromHash);
-        window.addEventListener("popstate", syncActiveSectionFromHash);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [client, setClient] = useState("");
+    const [packageName, setPackageName] = useState("Paket Starter");
+    const [division, setDivision] = useState("Branding");
+    const [pic, setPic] = useState("Nadia K.");
+    const [deadline, setDeadline] = useState("5 Jan");
+    const [brief, setBrief] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [toast, setToast] = useState<string | null>(null);
 
-        const visibleSections = new Map<string, IntersectionObserverEntry>();
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        visibleSections.set(entry.target.id, entry);
-                    } else {
-                        visibleSections.delete(entry.target.id);
-                    }
-                });
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setError(null);
+        setLoading(true);
 
-                const visibleSection = [...visibleSections.values()]
-                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        try {
+            const res = await fetch("/api/projects", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    client,
+                    packageName,
+                    division,
+                    pic,
+                    deadline,
+                    brief,
+                }),
+            });
 
-                setActiveSection(visibleSection?.target.id ?? null);
-            },
-            { rootMargin: "-20% 0px -60% 0px" },
-        );
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error ?? "Gagal menambahkan proyek.");
+                return;
+            }
 
-        navigationItems.forEach(({ id }) => {
-            const section = document.getElementById(id);
-            if (section) observer.observe(section);
-        });
+            window.dispatchEvent(
+                new CustomEvent("umkreativ:project-added", { detail: data.project })
+            );
 
-        return () => {
-            window.removeEventListener("hashchange", syncActiveSectionFromHash);
-            window.removeEventListener("popstate", syncActiveSectionFromHash);
-            observer.disconnect();
-        };
-    }, []);
+            setClient("");
+            setBrief("");
+            setIsModalOpen(false);
+            setToast(`Proyek "${data.project.client}" berhasil ditambahkan!`);
+            setTimeout(() => setToast(null), 3500);
+        } catch {
+            setError("Terjadi kesalahan jaringan. Coba lagi.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <>
-            <header className="fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md border-b-[2.5px] border-[#111111]">
-                <div className="h-20 max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between gap-4">
-                    <Link className="flex items-center gap-2.5 group" href="#">
-                        <Image
-                            height={36}
-                            width={36}
-                            alt="UMKREATIV Logo"
-                            className="h-9 w-9 object-contain transition-transform group-hover:scale-105"
-                            src="/logo.svg"
-                            priority
-                        />
-                        <span className="font-headline-sm text-xl font-extrabold tracking-tight text-on-surface hidden sm:inline-block">UMKREATIV</span>
-                        <span className="hidden lg:inline-block px-2 py-0.5 rounded-full border-[1.5px] border-[#111111] bg-secondary-container text-on-secondary-fixed text-[10px] font-extrabold uppercase shadow-[1.5px_1.5px_0px_#111111]">Studio</span>
-                    </Link>
-                    <nav className="hidden md:flex items-center gap-2 lg:gap-3">
-                        {navigationItems.map(({ id, label }) => {
-                            const isActive = activeSection === id;
+            <header className="bg-light-surface border-b-2 border-ink px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+                <div className="flex flex-col">
+                    <h1 className="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+                        {activeTitle}
+                    </h1>
+                    <p className="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                        {activeSubtitle}
+                    </p>
+                </div>
 
-                            return (
-                                <Link
-                                    key={id}
-                                    aria-current={isActive ? "location" : undefined}
-                                    className={`px-3 py-1.5 rounded-xl border-[2px] text-sm transition-all ${
-                                        isActive
-                                            ? "border-[#111111] bg-secondary-container text-on-surface font-extrabold shadow-[2px_2px_0px_#111111]"
-                                            : "border-transparent text-on-surface-variant font-bold hover:border-[#111111] hover:bg-surface-container hover:text-on-surface"
-                                    }`}
-                                    href={`#${id}`}
-                                >
-                                    {label}
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                    <div className="flex items-center gap-3">
-                        <Link className="inline-flex items-center justify-center px-4 py-2 bg-primary-container text-on-surface font-label-lg text-sm uppercase tracking-wide rounded-xl border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold" href="#kontak">
-                            Ngobrol Yuk
-                        </Link>
-                        <div className="w-9 h-9 rounded-full bg-secondary-fixed border-[2px] border-[#111111] flex items-center justify-center shadow-[2px_2px_0px_#111111]">
-                            <span className="material-symbols-outlined text-on-secondary-fixed text-[20px]">storefront</span>
-                        </div>
+                <div className="flex flex-wrap items-center gap-gutter-md">
+                    <div className="brutal-input flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md border-2 border-ink bg-light-surface w-64">
+                        <span className="material-symbols-outlined text-light-on-surface-variant text-headline-sm" aria-hidden="true">search</span>
+                        <input id="project-search" type="search" placeholder="Cari klien atau kode..." className="w-full border-0 p-0 bg-transparent text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0" />
                     </div>
+                    <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifikasi" className="brutal-btn inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-ink bg-brand-mint text-on-brand-mint">
+                        <span className="material-symbols-outlined text-headline-sm">notifications</span>
+                    </button>
+                    <button
+                        data-component-id="button-with-icon"
+                        data-component-type="button"
+                        data-component-variant="with-icon"
+                        type="button"
+                        onClick={() => setIsModalOpen(true)}
+                        className="brutal-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md border-2 border-ink bg-brand-yellow text-on-brand-yellow font-label text-label-md cursor-pointer"
+                    >
+                        <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">add_circle</span>
+                        <span data-design-text-token="label-md">Tambah Proyek</span>
+                    </button>
                 </div>
             </header>
+
+            {toast && (
+                <div role="status" className="fixed bottom-6 right-6 z-50 brutal-card px-gutter-lg py-3 rounded-md border-2 border-ink bg-success-container text-on-success-container font-label text-label-md flex items-center gap-gutter-sm">
+                    <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">check_circle</span>
+                    <span>{toast}</span>
+                </div>
+            )}
+
+            {isModalOpen && (
+                <div
+                    className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-[2px] flex items-center justify-center p-gutter-md"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="modal-tambah-proyek-title"
+                >
+                    <div className="brutal-card w-full max-w-lg rounded-xl border-2 border-ink bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg">
+                        <div className="flex items-start justify-between gap-gutter-md pb-gutter-sm border-b-2 border-ink">
+                            <div className="flex flex-col gap-gutter-xs">
+                                <span className="brutal-badge self-start px-2.5 py-0.5 rounded-full border-2 border-ink bg-brand-mint text-on-brand-mint font-label text-label-sm">
+                                    PROYEK BARU
+                                </span>
+                                <h2 id="modal-tambah-proyek-title" className="font-headline text-headline-md text-light-on-surface">
+                                    Tambah Proyek UMKM
+                                </h2>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsModalOpen(false)}
+                                aria-label="Tutup modal"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-md border-2 border-ink bg-light-surface hover:bg-pink-tint text-light-on-surface cursor-pointer"
+                            >
+                                <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">close</span>
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+                            {error && (
+                                <div role="alert" className="p-gutter-sm rounded-md border-2 border-ink bg-light-error-container text-light-on-error-container font-body text-body-sm">
+                                    {error}
+                                </div>
+                            )}
+
+                            <label className="flex flex-col gap-gutter-xs w-full">
+                                <span className="font-label text-label-md text-light-on-surface">Nama Brand / Klien UMKM</span>
+                                <input
+                                    type="text"
+                                    required
+                                    value={client}
+                                    onChange={(e) => setClient(e.target.value)}
+                                    placeholder="Contoh: Kopi Sabang"
+                                    className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                />
+                            </label>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Paket Layanan</span>
+                                    <select
+                                        value={packageName}
+                                        onChange={(e) => setPackageName(e.target.value)}
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md focus:outline-none focus:ring-0"
+                                    >
+                                        <option value="Paket Starter">Paket Starter</option>
+                                        <option value="Paket Tumbuh">Paket Tumbuh</option>
+                                        <option value="Paket Juara">Paket Juara</option>
+                                        <option value="Marketplace">Marketplace</option>
+                                        <option value="Web Katalog">Web Katalog</option>
+                                    </select>
+                                </label>
+
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Divisi</span>
+                                    <select
+                                        value={division}
+                                        onChange={(e) => setDivision(e.target.value)}
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md focus:outline-none focus:ring-0"
+                                    >
+                                        <option value="Branding">Branding</option>
+                                        <option value="Sosmed & Reels">Sosmed &amp; Reels</option>
+                                        <option value="Kemasan & Web">Kemasan &amp; Web</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">PIC / Desainer</span>
+                                    <input
+                                        type="text"
+                                        value={pic}
+                                        onChange={(e) => setPic(e.target.value)}
+                                        placeholder="Contoh: Nadia K."
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                    />
+                                </label>
+
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Target Deadline</span>
+                                    <input
+                                        type="text"
+                                        value={deadline}
+                                        onChange={(e) => setDeadline(e.target.value)}
+                                        placeholder="Contoh: 8 Jan"
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                    />
+                                </label>
+                            </div>
+
+                            <label className="flex flex-col gap-gutter-xs w-full">
+                                <span className="font-label text-label-md text-light-on-surface">Ringkasan Brief</span>
+                                <textarea
+                                    required
+                                    rows={3}
+                                    value={brief}
+                                    onChange={(e) => setBrief(e.target.value)}
+                                    placeholder="Jelaskan kebutuhan desain, warna, atau target konten klien..."
+                                    className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0 resize-none"
+                                />
+                            </label>
+
+                            <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="brutal-btn px-gutter-lg py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-label text-label-md cursor-pointer"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="brutal-btn inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md border-2 border-ink bg-brand-yellow text-on-brand-yellow font-label text-label-md disabled:opacity-60 cursor-pointer"
+                                >
+                                    <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">save</span>
+                                    <span>{loading ? "Menyimpan..." : "Simpan Proyek"}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </>
     );
 };

@@ -1,9 +1,33 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { decodeSession, SESSION_COOKIE_NAME } from "@/app/lib/auth";
+import { getProjectStore, type ProjectItem } from "@/app/lib/projects";
 import DashboardLayout from "./layouts/layout";
 import KpiMetric from "./components/KpiMetric";
 import WorkSpace from "./components/WorkSpace";
+
+async function fetchProjects(): Promise<ProjectItem[]> {
+    try {
+        const headerList = await headers();
+        const host = headerList.get("host");
+        if (host) {
+            const proto = headerList.get("x-forwarded-proto") ?? "http";
+            const res = await fetch(`${proto}://${host}/api/projects`, {
+                cache: "no-store",
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data.projects)) {
+                    return data.projects;
+                }
+            }
+        }
+    } catch {
+        // Fallback to direct store if internal HTTP fetch is unavailable
+    }
+
+    return getProjectStore();
+}
 
 export default async function DashboardPage() {
     const cookieStore = await cookies();
@@ -13,6 +37,8 @@ export default async function DashboardPage() {
     if (!user) {
         redirect("/admin/login");
     }
+
+    const projects = await fetchProjects();
 
     return (
         <DashboardLayout user={user}>
@@ -30,7 +56,7 @@ export default async function DashboardPage() {
                 </div>
             </div>
             <KpiMetric />
-            <WorkSpace />
+            <WorkSpace projects={projects} />
         </DashboardLayout>
     );
 }

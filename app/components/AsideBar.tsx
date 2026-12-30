@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { SessionUser } from "@/app/lib/auth";
 
 interface AsideBarProps {
@@ -10,6 +10,7 @@ interface AsideBarProps {
 
 const AsideBar = ({ user }: AsideBarProps) => {
     const router = useRouter();
+    const pathname = usePathname();
 
     const handleLogout = async () => {
         await fetch("/api/auth/logout", { method: "POST" });
@@ -20,6 +21,14 @@ const AsideBar = ({ user }: AsideBarProps) => {
     const displayName = user?.name ?? "Raka Pratama";
     const displayRole = user?.role ?? "Lead Studio";
     const displayInitials = user?.initials ?? "RP";
+
+    const navItemClass = (href: string) => {
+        const isActive = pathname === href;
+        if (isActive) {
+            return "brutal-btn flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-ink bg-brand-yellow text-on-brand-yellow font-label text-label-md";
+        }
+        return "flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-transparent hover:border-ink hover:bg-yellow-tint text-light-on-surface font-label text-label-md transition-colors duration-state-change";
+    };
 
     return (
         <aside className="w-full lg:w-64 shrink-0 min-h-screen bg-light-surface border-b-2 lg:border-b-0 lg:border-r-2 border-ink p-gutter-lg flex flex-col justify-between gap-gutter-xl">
@@ -32,14 +41,14 @@ const AsideBar = ({ user }: AsideBarProps) => {
                     <span className="brutal-badge inline-flex items-center px-2 py-0.5 rounded-full border-2 border-ink bg-brand-mint text-on-brand-mint font-label text-label-sm" data-design-text-token="label-sm">STUDIO</span>
                 </Link>
                 <nav aria-label="Navigasi Admin Studio" className="flex flex-col gap-gutter-sm">
-                    <Link href="/admin/dashboard" className="brutal-btn flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-ink bg-brand-yellow text-on-brand-yellow font-label text-label-md">
+                    <Link href="/admin/dashboard" className={navItemClass("/admin/dashboard")}>
                         <span className="flex items-center gap-gutter-sm">
                             <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
                             <span data-design-text-token="label-md">Ringkasan</span>
                         </span>
                     </Link>
 
-                    <Link href="#" className="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-transparent hover:border-ink hover:bg-yellow-tint text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+                    <Link href="/admin/dashboard/anterean-proyek" className={navItemClass("/admin/dashboard/anterean-proyek")}>
                         <span className="flex items-center gap-gutter-sm">
                             <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">assignment</span>
                             <span data-design-text-token="label-md">Antrean Proyek</span>
@@ -49,24 +58,32 @@ const AsideBar = ({ user }: AsideBarProps) => {
                         </span>
                     </Link>
 
-                    <Link href="#" className="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-transparent hover:border-ink hover:bg-yellow-tint text-light-on-surface font-label text-label-md transition-colors duration-state-change">
-                        <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">groups</span>
-                        <span data-design-text-token="label-md">Klien UMKM</span>
+                    <Link href="#" className={navItemClass("/admin/dashboard/klien")}>
+                        <span className="flex items-center gap-gutter-sm">
+                            <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">groups</span>
+                            <span data-design-text-token="label-md">Klien UMKM</span>
+                        </span>
                     </Link>
 
-                    <Link href="#" className="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-transparent hover:border-ink hover:bg-yellow-tint text-light-on-surface font-label text-label-md transition-colors duration-state-change">
-                        <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">calendar_month</span>
-                        <span data-design-text-token="label-md">Jadwal Konten</span>
+                    <Link href="#" className={navItemClass("/admin/dashboard/jadwal")}>
+                        <span className="flex items-center gap-gutter-sm">
+                            <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">calendar_month</span>
+                            <span data-design-text-token="label-md">Jadwal Konten</span>
+                        </span>
                     </Link>
 
-                    <Link href="#" className="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-transparent hover:border-ink hover:bg-yellow-tint text-light-on-surface font-label text-label-md transition-colors duration-state-change">
-                        <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">payments</span>
-                        <span data-design-text-token="label-md">Keuangan &amp; Paket</span>
+                    <Link href="#" className={navItemClass("/admin/dashboard/keuangan")}>
+                        <span className="flex items-center gap-gutter-sm">
+                            <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">payments</span>
+                            <span data-design-text-token="label-md">Keuangan &amp; Paket</span>
+                        </span>
                     </Link>
 
-                    <Link href="#" className="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-transparent hover:border-ink hover:bg-yellow-tint text-light-on-surface font-label text-label-md transition-colors duration-state-change">
-                        <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
-                        <span data-design-text-token="label-md">Pengaturan</span>
+                    <Link href="#" className={navItemClass("/admin/dashboard/pengaturan")}>
+                        <span className="flex items-center gap-gutter-sm">
+                            <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
+                            <span data-design-text-token="label-md">Pengaturan</span>
+                        </span>
                     </Link>
                 </nav>
             </div>
