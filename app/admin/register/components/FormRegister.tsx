@@ -33,7 +33,7 @@ const FormRegister = () => {
                 return;
             }
 
-            router.push("/admin/dashboard");
+            router.push("/admin/login");
             router.refresh();
         } catch {
             setError("Terjadi kesalahan jaringan. Coba lagi.");
@@ -156,7 +156,7 @@ const FormRegister = () => {
                     className="brutal-btn w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md border-2 border-ink bg-brand-yellow text-on-brand-yellow font-label text-label-lg disabled:opacity-60"
                 >
                     <span data-design-text-token="label-lg">
-                        {loading ? "Mendaftarkan..." : "Daftar & Masuk Dashboard"}
+                        {loading ? "Mendaftarkan..." : "Daftar & Masuk ke Login"}
                     </span>
                     <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">rocket_launch</span>
                 </button>

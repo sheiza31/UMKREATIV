@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import {
   createUser,
   Division,
-  encodeSession,
   findUserByEmail,
-  SESSION_COOKIE_NAME,
   toSessionUser,
 } from "@/app/lib/auth";
 
@@ -51,20 +49,10 @@ export async function POST(request: Request) {
     });
 
     const sessionUser = toSessionUser(user);
-    const token = encodeSession(sessionUser);
-    const response = NextResponse.json(
+    return NextResponse.json(
       { ok: true, user: sessionUser },
       { status: 201 }
     );
-
-    response.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30,
-    });
-
-    return response;
   } catch {
     return NextResponse.json(
       { error: "Permintaan registrasi tidak valid." },
