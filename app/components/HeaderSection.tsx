@@ -65,14 +65,6 @@ const HeaderSection = () => {
 
                 <div className="flex items-center gap-2.5 shrink-0">
                     <Link
-                        href="/admin/login"
-                        className="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white text-on-surface text-xs lg:text-sm font-extrabold uppercase tracking-wide rounded-xl border-[2px] border-[#111111] shadow-[2px_2px_0px_#111111] hover:-translate-y-0.5 hover:bg-surface-container hover:shadow-[3px_3px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all"
-                    >
-                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
-                        <span>Masuk</span>
-                    </Link>
-
-                    <Link
                         href="#kontak"
                         className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary-container text-on-surface font-label-lg text-xs sm:text-sm uppercase tracking-wide rounded-xl border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#111111] transition-all font-extrabold"
                     >
