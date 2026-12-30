@@ -2,7 +2,7 @@ const ServicesSection = () => {
     return (
         <>
         <div className="border-t border-black w-full">
-            <section className=" border-t border-black w-full   mx-auto px-4 md:px-8 py-16 md:py-24" id="layanan">
+            <section className=" max-w-7xl w-full mx-auto px-4 md:px-8 py-16 md:py-24" id="layanan">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
                     <div>
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-[2px] border-[#111111] bg-secondary-container text-on-secondary-fixed font-label-sm text-xs uppercase font-extrabold shadow-[2px_2px_0px_#111111] mb-3">
