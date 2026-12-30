@@ -21,11 +21,8 @@ export const metadata: Metadata = {
 };
 
 export default function HomeLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+  return
+  (
       <body className="bg-surface font-body-md text-on-surface antialiased selection:bg-secondary-container selection:text-on-surface">
         <Header />
         <main className="w-full pt-20 bg-surface">
@@ -33,6 +30,6 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
       </body>
-    </html>
+
   );
 }

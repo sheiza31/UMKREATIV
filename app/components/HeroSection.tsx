@@ -3,7 +3,7 @@ import Image from "next/image";
 const HeroSection = () => {
     return (
         <>
-            <section className="relative w-full max-w-7xl mx-auto px-4 md:px-8 pt-10 md:pt-16 pb-16 md:pb-24 overflow-visible">
+            <section className="relative w-full border-2 border-black  max-w-7xl mx-auto px-4 md:px-8 pt-10 md:pt-16 pb-16 md:pb-24 overflow-visible">
                 <div className="absolute top-12 left-2 text-[#FF6B9D] opacity-30 pointer-events-none select-none hidden lg:block -rotate-12">
                     <svg fill="currentColor" height="56" viewBox="0 0 24 24" width="56"><path d="M12 2l2.4 6.6L21 11l-5.6 4.4L17 22l-5-4-5 4 1.6-6.6L3 11l6.6-2.4z"></path></svg>
                 </div>
