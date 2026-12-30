@@ -17,6 +17,14 @@ const PAGE_HEADER_MAP: Record<string, { title: string; subtitle: string }> = {
         title: "Antrean Proyek",
         subtitle: "Pantau progres brief masuk, pengerjaan, hingga revisi selesai",
     },
+    "/admin/dashboard/klien-umkm": {
+        title: "Klien UMKM",
+        subtitle: "Kelola kontak WhatsApp, kategori usaha, dan paket aktif klien",
+    },
+    "/admin/dashboard/jadwal-konten": {
+        title: "Jadwal Konten",
+        subtitle: "Atur kalender tayang TikTok, Instagram, dan marketplace klien UMKM",
+    },
 };
 
 const Header = ({ title, subtitle }: HeaderProps) => {
@@ -27,6 +35,10 @@ const Header = ({ title, subtitle }: HeaderProps) => {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [client, setClient] = useState("");
+    const [whatsapp, setWhatsapp] = useState("");
+    const [owner, setOwner] = useState("");
+    const [city, setCity] = useState("");
+    const [category, setCategory] = useState("Kuliner");
     const [packageName, setPackageName] = useState("Paket Starter");
     const [division, setDivision] = useState("Branding");
     const [pic, setPic] = useState("Nadia K.");
@@ -47,6 +59,10 @@ const Header = ({ title, subtitle }: HeaderProps) => {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     client,
+                    whatsapp,
+                    owner,
+                    city,
+                    category,
                     packageName,
                     division,
                     pic,
@@ -66,6 +82,10 @@ const Header = ({ title, subtitle }: HeaderProps) => {
             );
 
             setClient("");
+            setWhatsapp("");
+            setOwner("");
+            setCity("");
+            setCategory("Kuliner");
             setBrief("");
             setIsModalOpen(false);
             setToast(`Proyek "${data.project.client}" berhasil ditambahkan!`);
@@ -125,7 +145,7 @@ const Header = ({ title, subtitle }: HeaderProps) => {
                     aria-modal="true"
                     aria-labelledby="modal-tambah-proyek-title"
                 >
-                    <div className="brutal-card w-full max-w-lg rounded-xl border-2 border-ink bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg">
+                    <div className="brutal-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border-2 border-ink bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg">
                         <div className="flex items-start justify-between gap-gutter-md pb-gutter-sm border-b-2 border-ink">
                             <div className="flex flex-col gap-gutter-xs">
                                 <span className="brutal-badge self-start px-2.5 py-0.5 rounded-full border-2 border-ink bg-brand-mint text-on-brand-mint font-label text-label-sm">
@@ -152,17 +172,70 @@ const Header = ({ title, subtitle }: HeaderProps) => {
                                 </div>
                             )}
 
-                            <label className="flex flex-col gap-gutter-xs w-full">
-                                <span className="font-label text-label-md text-light-on-surface">Nama Brand / Klien UMKM</span>
-                                <input
-                                    type="text"
-                                    required
-                                    value={client}
-                                    onChange={(e) => setClient(e.target.value)}
-                                    placeholder="Contoh: Kopi Sabang"
-                                    className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
-                                />
-                            </label>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Nama Brand / Klien UMKM</span>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={client}
+                                        onChange={(e) => setClient(e.target.value)}
+                                        placeholder="Contoh: Kopi Sabang"
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                    />
+                                </label>
+
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Nomor WhatsApp</span>
+                                    <input
+                                        type="tel"
+                                        inputMode="tel"
+                                        required
+                                        value={whatsapp}
+                                        onChange={(e) => setWhatsapp(e.target.value)}
+                                        placeholder="0812-3456-7890"
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                    />
+                                </label>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Pemilik (Opsional)</span>
+                                    <input
+                                        type="text"
+                                        value={owner}
+                                        onChange={(e) => setOwner(e.target.value)}
+                                        placeholder="Pak Hendra"
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                    />
+                                </label>
+
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Kota (Opsional)</span>
+                                    <input
+                                        type="text"
+                                        value={city}
+                                        onChange={(e) => setCity(e.target.value)}
+                                        placeholder="Bandung"
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:outline-none focus:ring-0"
+                                    />
+                                </label>
+
+                                <label className="flex flex-col gap-gutter-xs w-full">
+                                    <span className="font-label text-label-md text-light-on-surface">Kategori</span>
+                                    <select
+                                        value={category}
+                                        onChange={(e) => setCategory(e.target.value)}
+                                        className="brutal-input w-full px-gutter-md py-2.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-body text-body-md focus:outline-none focus:ring-0"
+                                    >
+                                        <option value="Kuliner">Kuliner</option>
+                                        <option value="Fashion">Fashion</option>
+                                        <option value="Skincare">Skincare</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </label>
+                            </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                                 <label className="flex flex-col gap-gutter-xs w-full">

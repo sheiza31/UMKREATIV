@@ -1,4 +1,4 @@
-import Header from "./components/Header";
+import HeaderSection from "./components/HeaderSection";
 import Footer from "./components/Footer";
 import Announcement from "./components/Announcement";
 import HeroSection from "./components/HeroSection";
@@ -13,7 +13,7 @@ import FinalCta from "./components/FinalCTA";
 export default function Home() {
   return (
     <>
-      <Header />
+      <HeaderSection />
       <main className="w-full pt-20 bg-surface">
         <HeroSection />
         <ServicesSection />

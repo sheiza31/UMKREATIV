@@ -54,6 +54,7 @@ function getPackageBadgeClass(project: ProjectItem): string {
 const Kanban = () => {
     const [projects, setProjects] = useState<ProjectItem[]>([]);
     const [deletingId, setDeletingId] = useState<string | null>(null);
+    const [updatingId, setUpdatingId] = useState<string | null>(null);
 
     useEffect(() => {
         fetch("/api/projects")
@@ -76,6 +77,33 @@ const Kanban = () => {
         return () => window.removeEventListener("umkreativ:project-added", handleProjectAdded);
     }, []);
 
+    const handleStatusChange = async (id: string, status: ProjectItem["status"]) => {
+        setUpdatingId(id);
+        try {
+            const res = await fetch("/api/projects", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, status }),
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const updatedProject: ProjectItem | undefined = data.project;
+                setProjects((prev) =>
+                    prev.map((item) =>
+                        item.id === id ? (updatedProject ?? { ...item, status }) : item
+                    )
+                );
+                if (updatedProject) {
+                    window.dispatchEvent(
+                        new CustomEvent("umkreativ:project-updated", { detail: updatedProject })
+                    );
+                }
+            }
+        } finally {
+            setUpdatingId(null);
+        }
+    };
+
     const handleDelete = async (id: string) => {
         setDeletingId(id);
         try {
@@ -84,6 +112,9 @@ const Kanban = () => {
             });
             if (res.ok) {
                 setProjects((prev) => prev.filter((item) => item.id !== id));
+                window.dispatchEvent(
+                    new CustomEvent("umkreativ:project-deleted", { detail: { id } })
+                );
             }
         } finally {
             setDeletingId(null);
@@ -150,6 +181,31 @@ const Kanban = () => {
                                     <p className="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
                                         {project.brief}
                                     </p>
+
+                                    <label className="flex flex-col gap-1 pt-gutter-xs">
+                                        <span className="font-label text-label-sm text-light-on-surface-variant">
+                                            Status Pengerjaan
+                                        </span>
+                                        <select
+                                            value={project.status}
+                                            disabled={updatingId === project.id}
+                                            onChange={(e) =>
+                                                handleStatusChange(
+                                                    project.id,
+                                                    e.target.value as ProjectItem["status"]
+                                                )
+                                            }
+                                            aria-label={`Ubah status proyek ${project.client}`}
+                                            className="brutal-input w-full px-gutter-sm py-1.5 rounded-md border-2 border-ink bg-light-surface text-light-on-surface font-label text-label-sm focus:outline-none focus:ring-0 disabled:opacity-60 cursor-pointer"
+                                        >
+                                            {COLUMNS.map((option) => (
+                                                <option key={option.key} value={option.key}>
+                                                    {option.title}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+
                                     <footer className={`pt-gutter-xs flex items-center justify-between font-body text-body-sm ${col.footerClass}`}>
                                         <span data-design-text-token="body-sm">PIC: {project.pic}</span>
                                         <span className="font-mono" data-design-text-token="body-sm">{project.deadline}</span>

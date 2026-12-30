@@ -58,14 +58,14 @@ const AsideBar = ({ user }: AsideBarProps) => {
                         </span>
                     </Link>
 
-                    <Link href="#" className={navItemClass("/admin/dashboard/klien")}>
+                    <Link href ="/admin/dashboard/klien-umkm" className={navItemClass("/admin/dashboard/klien-umkm")}>
                         <span className="flex items-center gap-gutter-sm">
                             <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">groups</span>
                             <span data-design-text-token="label-md">Klien UMKM</span>
                         </span>
                     </Link>
 
-                    <Link href="#" className={navItemClass("/admin/dashboard/jadwal")}>
+                    <Link href="/admin/dashboard/jadwal-konten" className={navItemClass("/admin/dashboard/jadwal-konten")}>
                         <span className="flex items-center gap-gutter-sm">
                             <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">calendar_month</span>
                             <span data-design-text-token="label-md">Jadwal Konten</span>
