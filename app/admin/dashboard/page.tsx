@@ -4,8 +4,8 @@ import WorkSpace from "./components/WorkSpace";
 export default function DashboardPage() {
     return (
         <DashboardLayout>
-        <KpiMetric />
-        <WorkSpace />
+         <KpiMetric />  
+         <WorkSpace /> 
         </DashboardLayout>
     );
 }
