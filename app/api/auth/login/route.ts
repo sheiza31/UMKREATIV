@@ -4,6 +4,7 @@ import {
   findUserByEmail,
   SESSION_COOKIE_NAME,
   toSessionUser,
+  verifyPassword,
 } from "@/app/lib/auth";
 
 export async function POST(request: Request) {
@@ -20,8 +21,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = findUserByEmail(email);
-    if (!user || user.password !== password) {
+    const user = await findUserByEmail(email);
+    if (!user || !verifyPassword(password, user.passwordHash)) {
       return NextResponse.json(
         { error: "Email atau kata sandi salah." },
         { status: 401 }
@@ -43,10 +44,11 @@ export async function POST(request: Request) {
     });
 
     return response;
-  } catch {
+  } catch (err) {
+    console.error("[POST /api/auth/login]", err);
     return NextResponse.json(
-      { error: "Permintaan login tidak valid." },
-      { status: 400 }
+      { error: "Gagal terhubung ke database MySQL (db_umkreativ)." },
+      { status: 500 }
     );
   }
 }

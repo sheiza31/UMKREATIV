@@ -25,11 +25,20 @@ const PAGE_HEADER_MAP: Record<string, { title: string; subtitle: string }> = {
         title: "Jadwal Konten",
         subtitle: "Atur kalender tayang TikTok, Instagram, dan marketplace klien UMKM",
     },
+    "/admin/dashboard/keuangan-paket": {
+        title: "Keuangan & Paket",
+        subtitle: "Atur harga paket layanan aktif dan pantau status pembayaran invoice klien",
+    },
 };
 
 const Header = ({ title, subtitle }: HeaderProps) => {
     const pathname = usePathname();
-    const pageMeta = PAGE_HEADER_MAP[pathname] ?? PAGE_HEADER_MAP["/admin/dashboard"];
+    const pageMeta = pathname.startsWith("/admin/dashboard/pengaturan/")
+        ? {
+              title: "Pengaturan Studio",
+              subtitle: "Kelola identitas studio, notifikasi, dan akses tim",
+          }
+        : (PAGE_HEADER_MAP[pathname] ?? PAGE_HEADER_MAP["/admin/dashboard"]);
     const activeTitle = title ?? pageMeta.title;
     const activeSubtitle = subtitle ?? pageMeta.subtitle;
 

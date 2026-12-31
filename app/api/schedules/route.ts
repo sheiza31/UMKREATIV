@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import {
   CHANNEL_STYLE_MAP,
-  getScheduleStore,
+  createSchedule,
+  deleteSchedule,
+  listSchedules,
+  updateScheduleStatus,
   type ContentChannel,
   type ContentScheduleItem,
   type ScheduleStatus,
@@ -23,7 +26,16 @@ const VALID_STATUSES: ScheduleStatus[] = [
 ];
 
 export async function GET() {
-  return NextResponse.json({ schedules: getScheduleStore() }, { status: 200 });
+  try {
+    const schedules = await listSchedules();
+    return NextResponse.json({ schedules }, { status: 200 });
+  } catch (err) {
+    console.error("[GET /api/schedules]", err);
+    return NextResponse.json(
+      { error: "Gagal mengambil jadwal konten dari database MySQL." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -67,8 +79,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const schedule: ContentScheduleItem = {
-      id: `sch-${Date.now()}`,
+    const schedule = await createSchedule({
       day,
       date,
       time,
@@ -78,17 +89,14 @@ export async function POST(request: Request) {
       description: description || "Siap produksi sesuai brief klien",
       pic,
       status,
-      dateBg: style.dateBg,
-      badgeBg: style.badgeBg,
-    };
-
-    getScheduleStore().unshift(schedule);
+    });
 
     return NextResponse.json({ ok: true, schedule }, { status: 201 });
-  } catch {
+  } catch (err) {
+    console.error("[POST /api/schedules]", err);
     return NextResponse.json(
-      { error: "Data jadwal tidak valid." },
-      { status: 400 }
+      { error: "Gagal menyimpan jadwal konten ke database MySQL." },
+      { status: 500 }
     );
   }
 }
@@ -106,8 +114,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const store = getScheduleStore();
-    const schedule = store.find((item) => item.id === id);
+    const schedule = await updateScheduleStatus(id, status);
     if (!schedule) {
       return NextResponse.json(
         { error: "Jadwal konten tidak ditemukan." },
@@ -115,13 +122,12 @@ export async function PATCH(request: Request) {
       );
     }
 
-    schedule.status = status;
-
     return NextResponse.json({ ok: true, schedule }, { status: 200 });
-  } catch {
+  } catch (err) {
+    console.error("[PATCH /api/schedules]", err);
     return NextResponse.json(
-      { error: "Gagal memperbarui status jadwal." },
-      { status: 400 }
+      { error: "Gagal memperbarui status jadwal di database MySQL." },
+      { status: 500 }
     );
   }
 }
@@ -145,22 +151,20 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const store = getScheduleStore();
-    const index = store.findIndex((item) => item.id === id);
-    if (index === -1) {
+    const deleted = await deleteSchedule(id);
+    if (!deleted) {
       return NextResponse.json(
         { error: "Jadwal konten tidak ditemukan." },
         { status: 404 }
       );
     }
 
-    store.splice(index, 1);
-
     return NextResponse.json({ ok: true, id }, { status: 200 });
-  } catch {
+  } catch (err) {
+    console.error("[DELETE /api/schedules]", err);
     return NextResponse.json(
-      { error: "Gagal menghapus jadwal konten." },
-      { status: 400 }
+      { error: "Gagal menghapus jadwal konten dari database MySQL." },
+      { status: 500 }
     );
   }
 }

@@ -33,14 +33,15 @@ export async function POST(request: Request) {
       );
     }
 
-    if (findUserByEmail(email)) {
+    const existing = await findUserByEmail(email);
+    if (existing) {
       return NextResponse.json(
         { error: "Email sudah terdaftar. Silakan masuk lewat halaman login." },
         { status: 409 }
       );
     }
 
-    const user = createUser({
+    const user = await createUser({
       name,
       email,
       password,
@@ -53,10 +54,11 @@ export async function POST(request: Request) {
       { ok: true, user: sessionUser },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[POST /api/auth/register]", err);
     return NextResponse.json(
-      { error: "Permintaan registrasi tidak valid." },
-      { status: 400 }
+      { error: "Gagal terhubung ke database MySQL (db_umkreativ)." },
+      { status: 500 }
     );
   }
 }

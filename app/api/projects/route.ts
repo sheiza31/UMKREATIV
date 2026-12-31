@@ -1,14 +1,32 @@
 import { NextResponse } from "next/server";
 import {
-  getDefaultValueForPackage,
-  getProjectStore,
+  createProject,
+  deleteProject,
+  listProjects,
+  updateProjectStatus,
   type ProjectItem,
 } from "@/app/lib/projects";
 
 export type { ProjectItem };
 
+const VALID_STATUSES: ProjectItem["status"][] = [
+  "brief",
+  "progress",
+  "revision",
+  "done",
+];
+
 export async function GET() {
-  return NextResponse.json({ projects: getProjectStore() }, { status: 200 });
+  try {
+    const projects = await listProjects();
+    return NextResponse.json({ projects }, { status: 200 });
+  } catch (err) {
+    console.error("[GET /api/projects]", err);
+    return NextResponse.json(
+      { error: "Gagal mengambil data proyek dari database MySQL." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -48,13 +66,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const store = getProjectStore();
-    const project: ProjectItem = {
-      id: `prj-${Date.now()}`,
-      code: `#UMK-${2412 + store.length}`,
+    const project = await createProject({
       client,
-      owner: owner || undefined,
-      city: city || undefined,
+      owner,
+      city,
       category,
       whatsapp,
       packageName,
@@ -62,27 +77,17 @@ export async function POST(request: Request) {
       brief,
       pic,
       deadline,
-      value: getDefaultValueForPackage(packageName),
-      status: "brief",
-    };
-
-    store.unshift(project);
+    });
 
     return NextResponse.json({ ok: true, project }, { status: 201 });
-  } catch {
+  } catch (err) {
+    console.error("[POST /api/projects]", err);
     return NextResponse.json(
-      { error: "Data proyek tidak valid." },
-      { status: 400 }
+      { error: "Gagal menyimpan proyek ke database MySQL." },
+      { status: 500 }
     );
   }
 }
-
-const VALID_STATUSES: ProjectItem["status"][] = [
-  "brief",
-  "progress",
-  "revision",
-  "done",
-];
 
 export async function PATCH(request: Request) {
   try {
@@ -97,8 +102,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const store = getProjectStore();
-    const project = store.find((item) => item.id === id);
+    const project = await updateProjectStatus(id, status);
     if (!project) {
       return NextResponse.json(
         { error: "Proyek tidak ditemukan." },
@@ -106,13 +110,12 @@ export async function PATCH(request: Request) {
       );
     }
 
-    project.status = status;
-
     return NextResponse.json({ ok: true, project }, { status: 200 });
-  } catch {
+  } catch (err) {
+    console.error("[PATCH /api/projects]", err);
     return NextResponse.json(
-      { error: "Gagal memperbarui status proyek." },
-      { status: 400 }
+      { error: "Gagal memperbarui status proyek di database MySQL." },
+      { status: 500 }
     );
   }
 }
@@ -136,22 +139,20 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const store = getProjectStore();
-    const index = store.findIndex((item) => item.id === id);
-    if (index === -1) {
+    const deleted = await deleteProject(id);
+    if (!deleted) {
       return NextResponse.json(
         { error: "Proyek tidak ditemukan." },
         { status: 404 }
       );
     }
 
-    store.splice(index, 1);
-
     return NextResponse.json({ ok: true, id }, { status: 200 });
-  } catch {
+  } catch (err) {
+    console.error("[DELETE /api/projects]", err);
     return NextResponse.json(
-      { error: "Gagal menghapus proyek." },
-      { status: 400 }
+      { error: "Gagal menghapus proyek dari database MySQL." },
+      { status: 500 }
     );
   }
 }

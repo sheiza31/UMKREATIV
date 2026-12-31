@@ -5,7 +5,7 @@ import {
     formatWhatsAppUrl,
     getClientInitials,
     type ProjectItem,
-} from "@/app/lib/projects";
+} from "@/app/lib/project-utils";
 import CategoryFilter from "./CategoryFilter";
 
 interface ClientCardProps {

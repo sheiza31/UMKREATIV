@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { SessionUser } from "@/app/lib/auth";
+import { getUsernameSlug } from "@/app/lib/user-utils";
 
 interface AsideBarProps {
     user?: SessionUser | null;
@@ -21,9 +22,13 @@ const AsideBar = ({ user }: AsideBarProps) => {
     const displayName = user?.name ?? "Raka Pratama";
     const displayRole = user?.role ?? "Lead Studio";
     const displayInitials = user?.initials ?? "RP";
+    const usernameSlug = getUsernameSlug(displayName);
 
     const navItemClass = (href: string) => {
-        const isActive = pathname === href;
+        const isActive =
+            href.startsWith("/admin/dashboard/pengaturan/")
+                ? pathname.startsWith("/admin/dashboard/pengaturan")
+                : pathname === href;
         if (isActive) {
             return "brutal-btn flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-md border-2 border-ink bg-brand-yellow text-on-brand-yellow font-label text-label-md";
         }
@@ -72,14 +77,17 @@ const AsideBar = ({ user }: AsideBarProps) => {
                         </span>
                     </Link>
 
-                    <Link href="#" className={navItemClass("/admin/dashboard/keuangan")}>
+                    <Link href="/admin/dashboard/keuangan-paket" className={navItemClass("/admin/dashboard/keuangan-paket")}>
                         <span className="flex items-center gap-gutter-sm">
                             <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">payments</span>
                             <span data-design-text-token="label-md">Keuangan &amp; Paket</span>
                         </span>
                     </Link>
 
-                    <Link href="#" className={navItemClass("/admin/dashboard/pengaturan")}>
+                    <Link
+                        href={`/admin/dashboard/pengaturan/${usernameSlug}`}
+                        className={navItemClass(`/admin/dashboard/pengaturan/${usernameSlug}`)}
+                    >
                         <span className="flex items-center gap-gutter-sm">
                             <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
                             <span data-design-text-token="label-md">Pengaturan</span>

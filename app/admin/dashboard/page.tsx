@@ -1,34 +1,11 @@
 import { Suspense } from "react";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { decodeSession, SESSION_COOKIE_NAME } from "@/app/lib/auth";
-import { getProjectStore, type ProjectItem } from "@/app/lib/projects";
+import { listProjects, type ProjectItem } from "@/app/lib/projects";
 import DashboardLayout from "./layouts/layout";
 import KpiMetric from "./components/KpiMetric";
 import WorkSpace from "./components/WorkSpace";
-
-async function fetchProjects(): Promise<ProjectItem[]> {
-    try {
-        const headerList = await headers();
-        const host = headerList.get("host");
-        if (host) {
-            const proto = headerList.get("x-forwarded-proto") ?? "http";
-            const res = await fetch(`${proto}://${host}/api/projects`, {
-                cache: "no-store",
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data.projects)) {
-                    return data.projects;
-                }
-            }
-        }
-    } catch {
-        // Fallback to direct store if internal HTTP fetch is unavailable
-    }
-
-    return getProjectStore();
-}
 
 async function DashboardContent() {
     const cookieStore = await cookies();
@@ -39,10 +16,21 @@ async function DashboardContent() {
         redirect("/admin/login");
     }
 
-    const projects = await fetchProjects();
+    let projects: ProjectItem[] = [];
+    let dbError: string | null = null;
+    try {
+        projects = await listProjects();
+    } catch {
+        dbError = "Gagal terhubung ke database MySQL (db_umkreativ). Pastikan server MySQL aktif dan database db_umkreativ sudah dibuat.";
+    }
 
     return (
         <DashboardLayout user={user}>
+            {dbError && (
+                <div role="alert" className="brutal-card p-gutter-md rounded-lg border-2 border-ink bg-light-error-container text-light-on-error-container font-body text-body-sm">
+                    {dbError}
+                </div>
+            )}
             <div className="brutal-card p-gutter-lg rounded-lg border-2 border-ink bg-yellow-tint flex flex-wrap items-center justify-between gap-gutter-md">
                 <div className="flex flex-col gap-gutter-xs">
                     <span className="brutal-badge self-start px-2.5 py-0.5 rounded-full border-2 border-ink bg-brand-mint text-on-brand-mint font-label text-label-sm">

@@ -1,33 +1,10 @@
 import { Suspense } from "react";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { decodeSession, SESSION_COOKIE_NAME } from "@/app/lib/auth";
-import { getScheduleStore, type ContentScheduleItem } from "@/app/lib/schedules";
+import { listSchedules, type ContentScheduleItem } from "@/app/lib/schedules";
 import JadwalKontenLayout from "./layouts/layout";
 import WeeklySchedule from "./components/WeeklySchedule";
-
-async function fetchSchedules(): Promise<ContentScheduleItem[]> {
-    try {
-        const headerList = await headers();
-        const host = headerList.get("host");
-        if (host) {
-            const proto = headerList.get("x-forwarded-proto") ?? "http";
-            const res = await fetch(`${proto}://${host}/api/schedules`, {
-                cache: "no-store",
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data.schedules)) {
-                    return data.schedules;
-                }
-            }
-        }
-    } catch {
-        // Fallback to direct store if internal HTTP fetch is unavailable
-    }
-
-    return getScheduleStore();
-}
 
 async function JadwalKontenContent() {
     const cookieStore = await cookies();
@@ -38,10 +15,21 @@ async function JadwalKontenContent() {
         redirect("/admin/login");
     }
 
-    const schedules = await fetchSchedules();
+    let schedules: ContentScheduleItem[] = [];
+    let dbError: string | null = null;
+    try {
+        schedules = await listSchedules();
+    } catch {
+        dbError = "Gagal terhubung ke database MySQL (db_umkreativ). Pastikan server MySQL aktif dan database db_umkreativ sudah dibuat.";
+    }
 
     return (
         <JadwalKontenLayout user={user}>
+            {dbError && (
+                <div role="alert" className="brutal-card p-gutter-md rounded-lg border-2 border-ink bg-light-error-container text-light-on-error-container font-body text-body-sm">
+                    {dbError}
+                </div>
+            )}
             <WeeklySchedule initialSchedules={schedules} />
         </JadwalKontenLayout>
     );

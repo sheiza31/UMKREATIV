@@ -1,10 +1,14 @@
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import type { RowDataPacket } from "mysql2/promise";
+import { ensureDatabaseReady, getPool } from "@/app/lib/db";
+
 export type Division = "admin" | "branding" | "sosmed" | "web";
 
 export interface UserRecord {
   id: string;
   name: string;
   email: string;
-  password: string;
+  passwordHash: string;
   division: Division;
   whatsapp: string;
   role: string;
@@ -29,6 +33,17 @@ const DIVISION_ROLE_MAP: Record<Division, string> = {
   web: "Web & Marketplace",
 };
 
+interface UserRow extends RowDataPacket {
+  id: string;
+  name: string;
+  email: string;
+  password_hash: string;
+  division: Division;
+  whatsapp: string;
+  role: string;
+  initials: string;
+}
+
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "UK";
@@ -40,51 +55,92 @@ export function getRoleLabel(division: Division): string {
   return DIVISION_ROLE_MAP[division] ?? "Tim Studio";
 }
 
-const globalForUsers = globalThis as typeof globalThis & {
-  __umkreativUsers?: Map<string, UserRecord>;
-};
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
 
-function getUserStore(): Map<string, UserRecord> {
-  if (!globalForUsers.__umkreativUsers) {
-    const store = new Map<string, UserRecord>();
-    store.set("raka@umkreativ.id", {
-      id: "usr-1",
-      name: "Raka Pratama",
-      email: "raka@umkreativ.id",
-      password: "satset2026",
-      division: "admin",
-      whatsapp: "081234567890",
-      role: "Lead Studio",
-      initials: "RP",
-    });
-    globalForUsers.__umkreativUsers = store;
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const parts = storedHash.split(":");
+  if (parts.length !== 2) return false;
+  const [salt, keyHex] = parts;
+  if (!salt || !keyHex) return false;
+  try {
+    const keyBuffer = Buffer.from(keyHex, "hex");
+    const derived = scryptSync(password, salt, 64);
+    if (keyBuffer.length !== derived.length) return false;
+    return timingSafeEqual(keyBuffer, derived);
+  } catch {
+    return false;
   }
-  return globalForUsers.__umkreativUsers;
 }
 
-export function findUserByEmail(email: string): UserRecord | undefined {
-  return getUserStore().get(email.trim().toLowerCase());
+function mapUserRow(row: UserRow): UserRecord {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    passwordHash: row.password_hash,
+    division: row.division,
+    whatsapp: row.whatsapp,
+    role: row.role,
+    initials: row.initials,
+  };
 }
 
-export function createUser(input: {
+export async function findUserByEmail(email: string): Promise<UserRecord | null> {
+  await ensureDatabaseReady();
+  const normalizedEmail = email.trim().toLowerCase();
+  const pool = getPool();
+  const [rows] = await pool.query<UserRow[]>(
+    `SELECT id, name, email, password_hash, division, whatsapp, role, initials
+     FROM users
+     WHERE email = ?
+     LIMIT 1`,
+    [normalizedEmail]
+  );
+
+  if (rows.length === 0) return null;
+  return mapUserRow(rows[0]);
+}
+
+export async function createUser(input: {
   name: string;
   email: string;
   password: string;
   division: Division;
   whatsapp: string;
-}): UserRecord {
+}): Promise<UserRecord> {
+  await ensureDatabaseReady();
   const normalizedEmail = input.email.trim().toLowerCase();
   const user: UserRecord = {
     id: `usr-${Date.now()}`,
     name: input.name.trim(),
     email: normalizedEmail,
-    password: input.password,
+    passwordHash: hashPassword(input.password),
     division: input.division,
     whatsapp: input.whatsapp.trim(),
     role: getRoleLabel(input.division),
     initials: getInitials(input.name),
   };
-  getUserStore().set(normalizedEmail, user);
+
+  const pool = getPool();
+  await pool.query(
+    `INSERT INTO users (id, name, email, password_hash, division, whatsapp, role, initials)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      user.id,
+      user.name,
+      user.email,
+      user.passwordHash,
+      user.division,
+      user.whatsapp,
+      user.role,
+      user.initials,
+    ]
+  );
+
   return user;
 }
 
