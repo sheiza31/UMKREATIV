@@ -1,4 +1,5 @@
 import mysql, { type Pool } from "mysql2/promise";
+
 import { randomBytes, scryptSync } from "node:crypto";
 
 const globalForDb = globalThis as typeof globalThis & {
@@ -6,12 +7,26 @@ const globalForDb = globalThis as typeof globalThis & {
   __umkreativDbInitPromise?: Promise<void>;
 };
 
+const dbHost = process.env.DB_HOST ?? "127.0.0.1";
+const shouldUseSsl =
+  process.env.DB_SSL === "true" || dbHost.includes("aivencloud.com");
+
+const sslConfig = shouldUseSsl
+  ? {
+      rejectUnauthorized: false,
+      ...(process.env.DB_CA_CERT
+        ? { ca: process.env.DB_CA_CERT.replace(/\\n/g, "\n") }
+        : {}),
+    }
+  : undefined;
+
 export const dbConfig = {
-  host: process.env.DB_HOST ?? "127.0.0.1",
+  host: dbHost,
   port: Number(process.env.DB_PORT ?? "3306"),
   user: process.env.DB_USER ?? "root",
   password: process.env.DB_PASSWORD ?? "",
   database: process.env.DB_NAME ?? "db_umkreativ",
+  ...(sslConfig ? { ssl: sslConfig } : {}),
 };
 
 export function getPool(): Pool {
@@ -19,7 +34,7 @@ export function getPool(): Pool {
     globalForDb.__umkreativMysqlPool = mysql.createPool({
       ...dbConfig,
       waitForConnections: true,
-      connectionLimit: 10,
+      connectionLimit: 5,
       queueLimit: 0,
     });
   }
@@ -153,3 +168,20 @@ export async function ensureDatabaseReady(): Promise<void> {
 
   return globalForDb.__umkreativDbInitPromise;
 }
+
+
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 5,
+  ssl: {
+    ca: process.env.DB_CA_CERT,
+  },
+});
+
+export default pool;
