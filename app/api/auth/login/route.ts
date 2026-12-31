@@ -46,8 +46,12 @@ export async function POST(request: Request) {
     return response;
   } catch (err) {
     console.error("[POST /api/auth/login]", err);
+    const code = (err as { code?: string })?.code;
+    const hint = code ? ` [${code}]` : "";
     return NextResponse.json(
-      { error: "Gagal terhubung ke database MySQL (db_umkreativ)." },
+      {
+        error: `Gagal terhubung ke database MySQL${hint}. Pastikan Environment Variables DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSL sudah diisi di Vercel lalu Redeploy.`,
+      },
       { status: 500 }
     );
   }

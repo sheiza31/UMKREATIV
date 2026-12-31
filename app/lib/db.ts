@@ -7,32 +7,39 @@ const globalForDb = globalThis as typeof globalThis & {
   __umkreativDbInitPromise?: Promise<void>;
 };
 
-const dbHost = process.env.DB_HOST ?? "127.0.0.1";
-const shouldUseSsl =
-  process.env.DB_SSL === "true" || dbHost.includes("aivencloud.com");
+export function getDbConfig() {
+  const host = process.env.DB_HOST?.trim() || "127.0.0.1";
+  const port = Number(process.env.DB_PORT?.trim() || "3306");
+  const user = process.env.DB_USER?.trim() || "root";
+  const password = process.env.DB_PASSWORD ?? "";
+  const database = process.env.DB_NAME?.trim() || "db_umkreativ";
+  const shouldUseSsl =
+    process.env.DB_SSL?.trim().toLowerCase() === "true" ||
+    host.includes("aivencloud.com");
 
-const sslConfig = shouldUseSsl
-  ? {
-      rejectUnauthorized: false,
-      ...(process.env.DB_CA_CERT
-        ? { ca: process.env.DB_CA_CERT.replace(/\\n/g, "\n") }
-        : {}),
-    }
-  : undefined;
+  const ssl = shouldUseSsl
+    ? {
+        rejectUnauthorized: false,
+        ...(process.env.DB_CA_CERT
+          ? { ca: process.env.DB_CA_CERT.replace(/\\n/g, "\n") }
+          : {}),
+      }
+    : undefined;
 
-export const dbConfig = {
-  host: dbHost,
-  port: Number(process.env.DB_PORT ?? "3306"),
-  user: process.env.DB_USER ?? "root",
-  password: process.env.DB_PASSWORD ?? "",
-  database: process.env.DB_NAME ?? "db_umkreativ",
-  ...(sslConfig ? { ssl: sslConfig } : {}),
-};
+  return {
+    host,
+    port,
+    user,
+    password,
+    database,
+    ...(ssl ? { ssl } : {}),
+  };
+}
 
 export function getPool(): Pool {
   if (!globalForDb.__umkreativMysqlPool) {
     globalForDb.__umkreativMysqlPool = mysql.createPool({
-      ...dbConfig,
+      ...getDbConfig(),
       waitForConnections: true,
       connectionLimit: 5,
       queueLimit: 0,
